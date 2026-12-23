@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>小词大用 · 口语写作进阶</title>
+  <meta name="description" content="面向 7000 词学习者的口语与写作小词精学 App，支持离线使用、自建新内容与 JSON 导入导出。" />
+  <meta name="theme-color" content="#1d3582" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="小词大用" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img src="./icons/icon-192.png" alt="小词大用" class="brand-icon" />
+      <div style="min-width:0">
+        <div class="brand-title">小词大用</div>
+        <div class="brand-sub" id="header-sub">7000词输出激活 · 离线可用</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btn-install-top" class="btn btn-primary btn-sm hidden">安装到桌面</button>
+      <button id="btn-theme" class="btn btn-icon" title="切换浅色/深色主题" aria-label="切换主题">🌓</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Install guide banner (auto-hidden when already standalone) -->
+    <div id="install-banner" class="install-banner hidden">
+      <div class="small">
+        <strong>放在手机桌面上：</strong>
+        <span id="install-hint" class="muted">iPhone 点 Safari 底部分享 →「添加到主屏幕」；安卓点菜单 →「安装应用」。</span>
+      </div>
+      <button id="btn-dismiss-install" class="btn btn-sm">知道了</button>
+    </div>
+
+    <!-- VIEW 1: HOME / OVERVIEW -->
+    <section id="view-home" class="view active">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h1 class="h2">学习总览</h1>
+            <div class="small muted">按表达功能跨辑学习 · 随时可扩展新词条</div>
+          </div>
+          <span class="badge badge-primary" id="stat-pct">0%</span>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-num" id="stat-mastered">0/24</div>
+            <div class="xs muted">已掌握小词</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-ex">0/48</div>
+            <div class="xs muted">翻译自测</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-notes">0/24</div>
+            <div class="xs muted">我的造句</div>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px">
+          <h2 class="h3" style="margin:0">功能单元矩阵</h2>
+          <input id="home-search" type="search" placeholder="搜索小词 / 意图..." style="max-width:190px;padding:6px 10px;font-size:12px" />
+        </div>
+        <div class="chip-bar" style="margin-bottom:10px" id="home-filters">
+          <button class="chip active" data-filter="all">全部单元</button>
+          <button class="chip" data-filter="speaking">口语优先</button>
+          <button class="chip" data-filter="writing">写作加分</button>
+          <button class="chip" data-filter="unmastered">待掌握</button>
+          <button class="chip" data-filter="custom">我新增的</button>
+        </div>
+        <div id="matrix-grid" class="matrix-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="h3">3–4 周推荐节奏</h2>
+        <div class="grid-2 small muted" style="margin-top:8px">
+          <div class="card-alt"><strong style="color:var(--text)">第 1 周 · 逻辑骨架</strong><br />Unit 01–04（因果/关联/可能/拥有），每天 2 个词，先手写翻译再朗读 3 遍。</div>
+          <div class="card-alt"><strong style="color:var(--text)">第 2 周 · 描述升级</strong><br />Unit 05–08（等同/现象/变化/特点），彻底替换 is / happen / change。</div>
+          <div class="card-alt"><strong style="color:var(--text)">第 3 周 · 观点与解法</strong><br />Unit 09–12（正向/负向/问题/方案），直击演讲与雅思/托福议论文。</div>
+          <div class="card-alt"><strong style="color:var(--text)">第 4 周 · 串烧+扩展</strong><br />完成挖空测验、90 秒口语，再把你平时遇到的好词加进「添加」页！</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: UNITS -->
+    <section id="view-units" class="view">
+      <div class="card" style="padding:10px 12px">
+        <div class="chip-bar" id="unit-strip"></div>
+      </div>
+      <div id="unit-detail"></div>
+    </section>
+
+    <!-- VIEW 3: ESSAYS & SPEAKING LAB -->
+    <section id="view-lab" class="view">
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px">
+          <h2 class="h2" style="margin:0">串烧实验室</h2>
+          <button id="btn-read-essay" class="btn btn-sm">🔊 朗读短文</button>
+        </div>
+        <div class="chip-bar" id="essay-strip" style="margin-bottom:10px"></div>
+        <div class="row-between" style="margin-bottom:12px">
+          <div class="row">
+            <button class="btn btn-sm btn-primary" data-emode="read">精读高亮</button>
+            <button class="btn btn-sm" data-emode="cloze">挖空自测</button>
+          </div>
+          <label class="small muted row" style="gap:5px;cursor:pointer">
+            <input type="checkbox" id="toggle-struct" checked /> 显示段落结构
+          </label>
+        </div>
+        <div id="essay-body"></div>
+        <div id="essay-popover" class="card-alt hidden" style="margin-top:10px;border-color:var(--primary)"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between" style="margin-bottom:8px">
+          <h2 class="h3" style="margin:0">换题写作雷达</h2>
+          <select id="rewrite-topic" style="max-width:210px;padding:6px 9px;font-size:12px">
+            <option value="ai">主题 1：AI 改变工作与学习</option>
+            <option value="remote">主题 2：远程/混合办公利弊</option>
+            <option value="city">主题 3：城市压力与健康习惯</option>
+          </select>
+        </div>
+        <p id="rewrite-guide" class="small muted" style="margin:0 0 8px"></p>
+        <div id="target-chips" class="row" style="margin-bottom:8px"></div>
+        <textarea id="rewrite-editor" rows="5" placeholder="试着写 120–180 词，写到目标词会自动点亮……"></textarea>
+        <div class="row-between" style="margin-top:8px">
+          <span id="rewrite-stats" class="xs mono muted">0 words</span>
+          <button id="btn-read-rewrite" class="btn btn-sm">朗读作文</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="h3">90 秒脱稿口语计时器</h2>
+        <p class="small muted" style="margin:0 0 10px">结构：现象痛点 → 影响/等同 → 替代方案 → 趋势总结</p>
+        <div class="timer-box">
+          <div class="timer-digits mono" id="timer-display">01:30</div>
+          <div class="row" style="justify-content:center">
+            <button id="timer-start" class="btn btn-primary">开始</button>
+            <button id="timer-reset" class="btn">重置</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: FLASHCARDS -->
+    <section id="view-cards" class="view">
+      <div class="card">
+        <div class="row-between" style="margin-bottom:8px">
+          <div>
+            <h2 class="h2" style="margin:0">主动提取闪卡</h2>
+            <div class="xs muted">意图/平庸表达 → 脱口而出目标小词</div>
+          </div>
+          <span class="badge mono" id="fc-counter">1 / 24</span>
+        </div>
+        <div class="row-between">
+          <select id="fc-filter" style="max-width:170px;padding:6px 9px;font-size:12px">
+            <option value="all">全部小词</option>
+            <option value="unmastered">仅待掌握</option>
+            <option value="both">口语+写作通吃</option>
+            <option value="formal">偏正式/写作</option>
+            <option value="custom">仅我新增的</option>
+          </select>
+          <button id="fc-shuffle" class="btn btn-sm">🔀 随机</button>
+        </div>
+
+        <div class="fc-scene">
+          <div id="fc-card" class="fc-card">
+            <div class="fc-face">
+              <div class="row-between">
+                <span class="badge badge-primary" id="fc-cat"></span>
+                <span class="xs muted" id="fc-reg"></span>
+              </div>
+              <div style="text-align:center;padding:12px 0">
+                <div class="xs muted" style="margin-bottom:8px">当你准备说出 / 写出下面意思时：</div>
+                <div id="fc-intent" style="font-size:20px;font-weight:800;line-height:1.4"></div>
+                <div class="card-alt small" style="display:inline-block;margin-top:12px;padding:6px 12px">
+                  平庸表达：<span id="fc-plain" class="strike"></span>
+                </div>
+              </div>
+              <div class="xs muted" style="text-align:center">点击翻面核对答案 →</div>
+            </div>
+
+            <div class="fc-face fc-back">
+              <div class="row-between" style="align-items:flex-start">
+                <div>
+                  <div class="row" style="align-items:baseline;gap:6px">
+                    <strong id="fc-word" style="font-size:22px"></strong>
+                    <span id="fc-ipa" class="xs mono muted"></span>
+                  </div>
+                  <div id="fc-chunk" class="chunk-box"></div>
+                </div>
+                <button id="fc-speak" class="btn btn-sm">🔊 朗读</button>
+              </div>
+              <div style="display:grid;gap:8px;margin:10px 0">
+                <div class="card-alt small">
+                  <div class="xs muted" style="font-weight:700;margin-bottom:2px">口语自然版</div>
+                  <div id="fc-spoken"></div>
+                </div>
+                <div class="card-alt small">
+                  <div class="xs muted" style="font-weight:700;margin-bottom:2px">写作 / 原刊示范</div>
+                  <div id="fc-written"></div>
+                </div>
+              </div>
+              <div id="fc-tip" class="xs muted"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-between" style="margin-top:8px">
+          <button id="fc-prev" class="btn btn-sm">← 上一张</button>
+          <div class="row">
+            <button id="fc-again" class="btn btn-sm" style="color:var(--warn);border-color:var(--warn)">需再练</button>
+            <button id="fc-done" class="btn btn-sm btn-accent">脱口而出 ✓</button>
+          </div>
+          <button id="fc-next" class="btn btn-sm">下一张 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: CONTENT MANAGER (ADD / EDIT / IMPORT / EXPORT) -->
+    <section id="view-manage" class="view">
+      <div class="card">
+        <h2 class="h2">添加新小词（可扩展教材）</h2>
+        <p class="small muted" style="margin:0 0 12px">以后遇到任何地道小词，随时在这里填进去，它会自动出现在「总览 / 单元 / 闪卡」中并保存在本机。</p>
+
+        <form id="form-add-word" class="form-grid">
+          <input type="hidden" id="edit-word-id" />
+          <div class="grid-2">
+            <div class="field">
+              <label>归属功能分类 *</label>
+              <select id="w-unit-select"></select>
+            </div>
+            <div class="field hidden" id="new-cat-wrap">
+              <label>新建分类名称 *</label>
+              <input type="text" id="w-new-cat" placeholder="例如：表转折 / 职场高频" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>单词 / 短语 *</label>
+              <input type="text" id="w-word" required placeholder="例如：leverage" />
+            </div>
+            <div class="field">
+              <label>音标 & 词性</label>
+              <input type="text" id="w-ipa" placeholder="例如：/ˈlevərɪdʒ/ · v." />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>语域标签</label>
+              <select id="w-reg">
+                <option value="both">口语+写作通吃</option>
+                <option value="formal">偏正式/写作/演讲</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>黄金搭配槽位 *</label>
+              <input type="text" id="w-chunk" required placeholder="例如：leverage A to do B" />
+            </div>
+          </div>
+          <div class="field">
+            <label>中文表达意图 *</label>
+            <input type="text" id="w-intent" required placeholder="例如：充分利用（资源、优势、经验）" />
+          </div>
+          <div class="field">
+            <label>替代的平庸表达</label>
+            <input type="text" id="w-plain" placeholder="例如：use / make use of" />
+          </div>
+          <div class="field">
+            <label>英文例句（写作/原刊）</label>
+            <input type="text" id="w-ex-en" placeholder="例句英文" />
+          </div>
+          <div class="field">
+            <label>例句中文释义</label>
+            <input type="text" id="w-ex-zh" placeholder="例句中文" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>口语追问（可选）</label>
+              <input type="text" id="w-sq" placeholder="例如：How do you use AI at work?" />
+            </div>
+            <div class="field">
+              <label>口语自然示范（可选）</label>
+              <input type="text" id="w-ss" placeholder="例如：I leverage AI to draft quick outlines..." />
+            </div>
+          </div>
+          <div class="field">
+            <label>避坑提示 / 同义替换（可选）</label>
+            <input type="text" id="w-tip" placeholder="例如：比 use 更强调「撬动已有优势」" />
+          </div>
+          <div class="row">
+            <button type="submit" class="btn btn-primary" id="btn-save-word">保存到教材</button>
+            <button type="button" class="btn hidden" id="btn-cancel-edit">取消编辑</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="h3">新增串烧短文 / 阅读材料</h2>
+        <p class="small muted" style="margin:0 0 10px">想让短文里的目标词支持高亮和挖空，用 <code>{{单词:文内词形}}</code> 包裹即可（如 <code>{{enable:enabling}}</code>）。</p>
+        <form id="form-add-essay" class="form-grid">
+          <div class="field">
+            <label>短文标题 *</label>
+            <input type="text" id="e-title" required placeholder="例如：第三辑串烧 · 个人效率与 AI" />
+          </div>
+          <div class="field">
+            <label>逻辑说明（可选）</label>
+            <input type="text" id="e-note" placeholder="例如：问题 → 工具 → 改变 → 展望" />
+          </div>
+          <div class="field">
+            <label>正文（空行自动分段）*</label>
+            <textarea id="e-body" rows="4" required placeholder="粘贴英文短文，支持 {{enable:enabling}} 标记高亮词……"></textarea>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary">添加短文到实验室</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="h3">我已添加的内容（<span id="custom-count">0</span>）</h2>
+        <div id="custom-list" class="form-grid" style="margin-top:8px"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="h3">备份、迁移与批量导入</h2>
+        <p class="small muted" style="margin:0 0 12px">换手机或以后让我帮你把新文档转成 JSON 包时，直接点「导入 JSON」即可一键合并，原有进度不丢失。</p>
+        <div class="grid-2">
+          <button id="btn-export-json" class="btn btn-primary btn-block">导出完整备份 (.json)</button>
+          <label class="btn btn-block" style="margin:0">
+            导入数据包 (.json)
+            <input type="file" id="input-import-json" accept="application/json,.json" class="hidden" />
+          </label>
+          <button id="btn-export-md" class="btn btn-block">复制学习笔记 (Markdown)</button>
+          <button id="btn-reset-all" class="btn btn-danger btn-block">清空进度（保留内置词）</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav class="tabbar" aria-label="主导航">
+    <button data-tab="home" class="active"><span class="ico">🏠</span><span>总览</span></button>
+    <button data-tab="units"><span class="ico">📘</span><span>精学</span></button>
+    <button data-tab="lab"><span class="ico">🔥</span><span>串烧</span></button>
+    <button data-tab="cards"><span class="ico">⚡</span><span>闪卡</span></button>
+    <button data-tab="manage"><span class="ico">＋</span><span>添加</span></button>
+  </nav>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
